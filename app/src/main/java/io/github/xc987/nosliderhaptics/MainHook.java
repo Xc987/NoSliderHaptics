@@ -30,7 +30,7 @@ public class MainHook implements IXposedHookLoadPackage {
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         if (!lpparam.packageName.equals("com.android.systemui")) return;
 
-        XposedBridge.log("NoSliderVibration: active in SystemUI");
+        XposedBridge.log("NoSliderHaptics: active in SystemUI");
 
         final XC_MethodHook voidNoOp = new XC_MethodHook() {
             @Override
@@ -56,7 +56,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 }
             });
         } catch (Throwable t) {
-            XposedBridge.log("NoSliderVibration: View hook failed - " + t);
+            XposedBridge.log("NoSliderHaptics: View hook failed - " + t);
         }
 
         // 3. Fallback: VibratorHelper, with stack check (runs on caller thread before executor hop)
@@ -71,7 +71,7 @@ public class MainHook implements IXposedHookLoadPackage {
                         if (isSliderStack(stack)) {
                             param.setResult(null);
                         } else if (DEBUG) {
-                            StringBuilder sb = new StringBuilder("NoSliderVibration passed stack:\n");
+                            StringBuilder sb = new StringBuilder("NoSliderHaptics passed stack:\n");
                             for (StackTraceElement e : stack) sb.append("  ").append(e).append('\n');
                             XposedBridge.log(sb.toString());
                         }
@@ -85,7 +85,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 }
             }
         } catch (Throwable t) {
-            XposedBridge.log("NoSliderVibration: VibratorHelper hook failed - " + t);
+            XposedBridge.log("NoSliderHaptics: VibratorHelper hook failed - " + t);
         }
     }
 
@@ -106,7 +106,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 count += hookVoidMethods(name, lpparam.classLoader, hook);
             }
         } catch (Throwable t) {
-            XposedBridge.log("NoSliderVibration: dex scan failed - " + t);
+            XposedBridge.log("NoSliderHaptics: dex scan failed - " + t);
         }
 
         // Known names as a safety net (already-hooked methods are harmless to hook twice)
@@ -115,7 +115,7 @@ public class MainHook implements IXposedHookLoadPackage {
                 count += hookVoidMethods(name, lpparam.classLoader, hook);
             }
         }
-        XposedBridge.log("NoSliderVibration: hooked " + count + " slider haptic methods");
+        XposedBridge.log("NoSliderHaptics: hooked " + count + " slider haptic methods");
     }
 
     private int hookVoidMethods(String className, ClassLoader cl, XC_MethodHook hook) {
@@ -131,9 +131,9 @@ public class MainHook implements IXposedHookLoadPackage {
                     n++;
                 }
             }
-            XposedBridge.log("NoSliderVibration: hooked class " + className);
+            XposedBridge.log("NoSliderHaptics: hooked class " + className);
         } catch (Throwable t) {
-            XposedBridge.log("NoSliderVibration: failed " + className + " - " + t);
+            XposedBridge.log("NoSliderHaptics: failed " + className + " - " + t);
         }
         return n;
     }
